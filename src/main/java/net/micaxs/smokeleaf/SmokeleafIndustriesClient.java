@@ -51,7 +51,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Mod(value = SmokeleafIndustries.MODID, dist = Dist.CLIENT)
-@EventBusSubscriber(modid = SmokeleafIndustries.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = SmokeleafIndustries.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public class SmokeleafIndustriesClient {
 
     private static final Set<ResourceLocation> WIGGLED = new HashSet<>();
@@ -167,107 +167,111 @@ public class SmokeleafIndustriesClient {
         event.register(ModMenuTypes.GUMMY_MACHINE_MENU.get(), GummyMachineScreen::new);
     }
 
-    @SubscribeEvent
-    public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-        if (player == null || !hasMelted(player)) return;
+    // Game-bus events: kept in a separate subscriber since the outer class listens on the mod bus.
+    @EventBusSubscriber(modid = SmokeleafIndustries.MODID, value = Dist.CLIENT)
+    public static class GameEvents {
+        @SubscribeEvent
+        public static void onRenderGuiLayerPre(RenderGuiLayerEvent.Pre event) {
+            Minecraft mc = Minecraft.getInstance();
+            Player player = mc.player;
+            if (player == null || !hasMelted(player)) return;
 
-        ResourceLocation id = event.getName();
-        WiggleSpec spec = WIGGLE_SPECS.get(id);
-        if (spec == null) return;
+            ResourceLocation id = event.getName();
+            WiggleSpec spec = WIGGLE_SPECS.get(id);
+            if (spec == null) return;
 
-        MobEffectInstance melted = player.getEffect(ModEffects.MELTED);
-        int ampLvl = melted != null ? melted.getAmplifier() : 0;
+            MobEffectInstance melted = player.getEffect(ModEffects.MELTED);
+            int ampLvl = melted != null ? melted.getAmplifier() : 0;
 
-        double t = player.tickCount + partial(event);
+            double t = player.tickCount + partial(event);
 
-        double phaseX = Math.sin(t * spec.sx());
-        double phaseY = Math.sin(t * spec.sy() + Math.PI / 2.0); // phase shift to decorrelate
-        double xAmp = spec.ax() + ampLvl * spec.axLvl();
-        double yAmp = spec.ay() + ampLvl * spec.ayLvl();
+            double phaseX = Math.sin(t * spec.sx());
+            double phaseY = Math.sin(t * spec.sy() + Math.PI / 2.0); // phase shift to decorrelate
+            double xAmp = spec.ax() + ampLvl * spec.axLvl();
+            double yAmp = spec.ay() + ampLvl * spec.ayLvl();
 
-        double xOffset = phaseX * xAmp * (spec.ix() ? -1 : 1);
-        double yOffset = phaseY * yAmp * (spec.iy() ? -1 : 1);
+            double xOffset = phaseX * xAmp * (spec.ix() ? -1 : 1);
+            double yOffset = phaseY * yAmp * (spec.iy() ? -1 : 1);
 
-        GuiGraphics g = event.getGuiGraphics();
-        g.pose().pushPose();
-        g.pose().translate(xOffset, yOffset, 0);
-        WIGGLED.add(id);
-    }
-
-    @SubscribeEvent
-    public static void onRenderGuiLayerPost(RenderGuiLayerEvent.Post event) {
-        if (!WIGGLED.remove(event.getName())) return;
-        event.getGuiGraphics().pose().popPose();
-    }
-
-    @SubscribeEvent
-    public static void onRenderGui(RenderGuiEvent.Post event) {
-        Minecraft mc = Minecraft.getInstance();
-        Player player = mc.player;
-        if (player == null) return;
-        if (!player.hasEffect(ModEffects.RAINBOW)) return;
-
-        GuiGraphics gg = event.getGuiGraphics();
-        float t = (System.currentTimeMillis() % 5000L) / 5000F;
-        int rgb = Color.HSBtoRGB(t, 1F, 1F);
-        int color = (80 << 24) | (rgb & 0xFFFFFF);
-        gg.fill(0, 0, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), color);
-    }
-
-    @SubscribeEvent
-    public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null) return;
-
-        double p = partial(event);
-        MobEffectInstance breathing = player.getEffect(ModEffects.BREATHING);
-        MobEffectInstance bubbled = player.getEffect(ModEffects.BUBBLED);
-
-        if (breathing != null) {
-            float time = (float)(player.tickCount + p);
-            int amp = breathing.getAmplifier();
-            float amplitude = 0.015f + amp * 0.010f;
-            float speed = 0.15f + amp * 0.05f;
-            float wave = (float)Math.sin(time * speed) * amplitude;
-            event.setFOV(event.getFOV() * (1.0 + wave));
+            GuiGraphics g = event.getGuiGraphics();
+            g.pose().pushPose();
+            g.pose().translate(xOffset, yOffset, 0);
+            WIGGLED.add(id);
         }
 
-        if (bubbled != null) {
-            int amp = bubbled.getAmplifier();
-            double boost = -0.50 + amp * 0.12;
-            double modified = event.getFOV() * (1.0 + boost);
-            event.setFOV(Math.min(170.0, modified));
+        @SubscribeEvent
+        public static void onRenderGuiLayerPost(RenderGuiLayerEvent.Post event) {
+            if (!WIGGLED.remove(event.getName())) return;
+            event.getGuiGraphics().pose().popPose();
         }
 
-        // Stoned: very slow, deep FOV pulse — like a long relaxed inhale (~4.8s cycle).
-        // Gated the same way the trip shader is: only once the streak requirement is met.
-        MobEffectInstance stoned = player.getEffect(ModEffects.STONED);
-        if (stoned != null && stoned.isVisible()) {
-            float time = (float)(player.tickCount + p);
-            int amp = stoned.getAmplifier();
-            float amplitude = 0.009f + amp * 0.004f;
-            float wave = (float)Math.sin(time * 0.065f) * amplitude;
-            event.setFOV(event.getFOV() * (1.0 + wave));
+        @SubscribeEvent
+        public static void onRenderGui(RenderGuiEvent.Post event) {
+            Minecraft mc = Minecraft.getInstance();
+            Player player = mc.player;
+            if (player == null) return;
+            if (!player.hasEffect(ModEffects.RAINBOW)) return;
+
+            GuiGraphics gg = event.getGuiGraphics();
+            float t = (System.currentTimeMillis() % 5000L) / 5000F;
+            int rgb = Color.HSBtoRGB(t, 1F, 1F);
+            int color = (80 << 24) | (rgb & 0xFFFFFF);
+            gg.fill(0, 0, mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(), color);
         }
-    }
 
-    @SubscribeEvent
-    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
-        Minecraft mc = Minecraft.getInstance();
-        LocalPlayer player = mc.player;
-        if (player == null) return;
+        @SubscribeEvent
+        public static void onComputeFov(ViewportEvent.ComputeFov event) {
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer player = mc.player;
+            if (player == null) return;
 
-        MobEffectInstance stoned = player.getEffect(ModEffects.STONED);
-        if (stoned != null && stoned.isVisible()) {
-            int amp = stoned.getAmplifier();
-            float time = (float)(player.tickCount + event.getPartialTick());
-            // Two slow sines with different periods — feels organic, not mechanical
-            float sway = (float)Math.sin(time * 0.020f) * (0.40f + amp * 0.15f);
-            float drift = (float)Math.sin(time * 0.013f + 1.8f) * (0.20f + amp * 0.08f);
-            event.setRoll(event.getRoll() + sway + drift);
+            double p = partial(event);
+            MobEffectInstance breathing = player.getEffect(ModEffects.BREATHING);
+            MobEffectInstance bubbled = player.getEffect(ModEffects.BUBBLED);
+
+            if (breathing != null) {
+                float time = (float)(player.tickCount + p);
+                int amp = breathing.getAmplifier();
+                float amplitude = 0.015f + amp * 0.010f;
+                float speed = 0.15f + amp * 0.05f;
+                float wave = (float)Math.sin(time * speed) * amplitude;
+                event.setFOV(event.getFOV() * (1.0 + wave));
+            }
+
+            if (bubbled != null) {
+                int amp = bubbled.getAmplifier();
+                double boost = -0.50 + amp * 0.12;
+                double modified = event.getFOV() * (1.0 + boost);
+                event.setFOV(Math.min(170.0, modified));
+            }
+
+            // Stoned: very slow, deep FOV pulse — like a long relaxed inhale (~4.8s cycle).
+            // Gated the same way the trip shader is: only once the streak requirement is met.
+            MobEffectInstance stoned = player.getEffect(ModEffects.STONED);
+            if (stoned != null && stoned.isVisible()) {
+                float time = (float)(player.tickCount + p);
+                int amp = stoned.getAmplifier();
+                float amplitude = 0.009f + amp * 0.004f;
+                float wave = (float)Math.sin(time * 0.065f) * amplitude;
+                event.setFOV(event.getFOV() * (1.0 + wave));
+            }
+        }
+
+        @SubscribeEvent
+        public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+            Minecraft mc = Minecraft.getInstance();
+            LocalPlayer player = mc.player;
+            if (player == null) return;
+
+            MobEffectInstance stoned = player.getEffect(ModEffects.STONED);
+            if (stoned != null && stoned.isVisible()) {
+                int amp = stoned.getAmplifier();
+                float time = (float)(player.tickCount + event.getPartialTick());
+                // Two slow sines with different periods — feels organic, not mechanical
+                float sway = (float)Math.sin(time * 0.020f) * (0.40f + amp * 0.15f);
+                float drift = (float)Math.sin(time * 0.013f + 1.8f) * (0.20f + amp * 0.08f);
+                event.setRoll(event.getRoll() + sway + drift);
+            }
         }
     }
 
