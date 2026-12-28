@@ -44,6 +44,11 @@ public class ModBlockTagProvider extends BlockTagsProvider  {
                 .add(ModBlocks.HEMP_CHISELED_STONE_SLAB.get())
                 .add(ModBlocks.HEMP_STONE_STAIRS.get())
                 .add(ModBlocks.HEMP_BRICK_STAIRS.get())
+                .add(ModBlocks.MIXER.get())
+                .add(ModBlocks.STRAIN_MODIFIER.get())
+                .add(ModBlocks.GUMMY_MACHINE.get())
+                .add(ModBlocks.HEMP_STONE_BUTTON.get())
+                .add(ModBlocks.HEMP_STONE_PRESSURE_PLATE.get())
                 .add(ModBlocks.HEMP_CHISELED_STONE_STAIRS.get());
 
         this.tag(BlockTags.NEEDS_STONE_TOOL)
@@ -60,6 +65,8 @@ public class ModBlockTagProvider extends BlockTagsProvider  {
                 .add(ModBlocks.HEMP_PLANK_STAIRS.get())
                 .add(ModBlocks.HEMP_STONE_STAIRS.get())
                 .add(ModBlocks.HEMP_BRICK_STAIRS.get())
+                .add(ModBlocks.HEMP_STONE_BUTTON.get())
+                .add(ModBlocks.HEMP_STONE_PRESSURE_PLATE.get())
                 .add(ModBlocks.HEMP_CHISELED_STONE_STAIRS.get());
 
         this.tag(BlockTags.NEEDS_IRON_TOOL)
@@ -69,6 +76,9 @@ public class ModBlockTagProvider extends BlockTagsProvider  {
                 .add(ModBlocks.MUTATOR.get())
                 .add(ModBlocks.LIQUIFIER.get())
                 .add(ModBlocks.SEQUENCER.get())
+                .add(ModBlocks.MIXER.get())
+                .add(ModBlocks.GUMMY_MACHINE.get())
+                .add(ModBlocks.HEMP_STONE_BUTTON.get())
                 .add(ModBlocks.SYNTHESIZER.get());
 
         this.tag(BlockTags.PLANKS)
