@@ -144,7 +144,6 @@ public final class PipeNetworkTickHandler {
     private static void transferFluids(PipeNetwork network) {
         List<PipeEndpoint> exports = network.exports();
         List<PipeEndpoint> imports = network.imports();
-        System.out.println("[PIPE] exports=" + exports.size() + " imports=" + imports.size());
         if (exports.isEmpty() || imports.isEmpty()) return;
 
         if (network.roundRobinCursor >= exports.size()) network.roundRobinCursor = 0;
@@ -152,17 +151,14 @@ public final class PipeNetworkTickHandler {
         network.roundRobinCursor = (network.roundRobinCursor + 1) % exports.size();
 
         if (!(export.cache.getCapability() instanceof IFluidHandler source)) {
-            System.out.println("[PIPE] kein Tank an " + export.neighborPos());
             return;
         }
-        System.out.println("[PIPE] Quelle " + export.neighborPos() + ": " + source.getFluidInTank(0).getAmount() + " mB");
         if (!hasAnyFluid(source)) return;
 
         for (PipeEndpoint imp : imports) {
             if (sameFace(export, imp)) continue;
             if (!(imp.cache.getCapability() instanceof IFluidHandler dest)) continue;
             FluidStack moved = FluidUtil.tryFluidTransfer(dest, source, FLUID_TRANSFER_CAP, true);
-            System.out.println("[PIPE] -> " + imp.neighborPos() + ": " + moved.getAmount() + " mB");
             if (!moved.isEmpty()) break;
         }
     }
