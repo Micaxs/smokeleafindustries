@@ -89,17 +89,17 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         Component message = switch (menu.getStatus()) {
+            case MixerBlockEntity.STATUS_OKAY -> null;
             case MixerBlockEntity.TOO_MANY_EFFECTS -> Component.translatable(
                     "gui.mixer.too_many_effects", menu.getEffectCount(), StrainUtil.MAX_EFFECTS
             );
             case MixerBlockEntity.OUTPUT_BLOCKED -> Component.translatable(
                     "gui.mixer.output_blocked"
             );
-            //TODO - Might ignore actual Errors, Refactoring necessary
-            default -> Component.translatable("");
+            default -> throw new IllegalStateException("Status " + menu.getStatus() + " ist nicht bekannt!");
         };
 
-        if (message != null){
+        if (message != null) {
             g.drawString(font, message, 89 - font.width(message) / 2, 52, 0xFFFF5555, false);
         }
 
