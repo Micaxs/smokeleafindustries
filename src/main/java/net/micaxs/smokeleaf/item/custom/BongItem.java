@@ -130,6 +130,9 @@ public class BongItem extends Item {
                     confirmed = net.micaxs.smokeleaf.effect.TripStreakTracker.registerUseAndGetStreak(p, streakKey)
                             >= net.micaxs.smokeleaf.effect.TripStreakTracker.REQUIRED_STREAK;
                 }
+                //Prevent "Stoned" overrides
+                confirmed = confirmed || (existing != null && existing.isVisible());
+
                 livingEntity.addEffect(new MobEffectInstance(ModEffects.STONED, stonedDuration, tier, false, confirmed));
             }
         }
