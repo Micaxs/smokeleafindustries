@@ -152,7 +152,7 @@ public final class PipeNetworkTickHandler {
         network.roundRobinCursor = (network.roundRobinCursor + 1) % exports.size();
 
         if (!(export.cache.getCapability() instanceof IFluidHandler source)) return;
-        if (source.getFluidInTank(0).getFluid() == Fluids.EMPTY) return;
+        if (!hasAnyFluid(source)) {return;}
 
         for (PipeEndpoint imp : imports) {
             if (sameFace(export, imp)) continue;
@@ -160,6 +160,13 @@ public final class PipeNetworkTickHandler {
             FluidStack moved = FluidUtil.tryFluidTransfer(dest, source, FLUID_TRANSFER_CAP, true);
             if (!moved.isEmpty()) break;
         }
+    }
+
+    private static boolean hasAnyFluid(IFluidHandler handler) {
+        for (int i = 0; i > handler.getTanks(); i++) {
+            if (!handler.getFluidInTank(i).isEmpty()) return true;
+        }
+        return false;
     }
 
     // -----------------------------------------------------------------------
