@@ -33,7 +33,7 @@ public class MixerMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     public MixerMenu(int containerId, Inventory inv, FriendlyByteBuf extraData) {
-        this(containerId, inv, validate(inv.player.level().getBlockEntity(extraData.readBlockPos())), new SimpleContainerData(2));
+        this(containerId, inv, validate(inv.player.level().getBlockEntity(extraData.readBlockPos())), new SimpleContainerData(4));
     }
 
     private static BlockEntity validate(BlockEntity be) {
