@@ -117,12 +117,12 @@ public class WeedDerivedItem extends Item {
             }
         }
 
-        stack.shrink(1);
         return super.finishUsingItem(stack, level, livingEntity);
     }
 
     private MobEffect getBaseEffect(StrainData strain) {
         if (!strain.effects().isEmpty()) {
+            //TODO Why only the first Effect when a Strain can have up to 5?
             ResourceLocation id = strain.effects().get(0);
             MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
             if (effect != null) return effect;
