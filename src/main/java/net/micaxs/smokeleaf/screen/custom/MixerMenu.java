@@ -57,6 +57,8 @@ public class MixerMenu extends AbstractContainerMenu {
     public boolean isCrafting() {
         return data.get(0) > 0;
     }
+    public int getStatus() {return data.get(2);}
+    public int getEffectCount() {return data.get(3);}
 
     public int getScaledProgress() {
         int progress = data.get(0);
@@ -191,10 +193,16 @@ public class MixerMenu extends AbstractContainerMenu {
         if (strain != StrainData.EMPTY) {
             StrainUtil.setStrain(fluid, strain);
         }
+
         String mixKey = bucket.get(ModDataComponentTypes.MIX_KEY.get());
         if (mixKey != null) {
             fluid.set(ModDataComponentTypes.MIX_KEY.get(), mixKey);
         }
+        String strainId = bucket.get(ModDataComponentTypes.STRAIN_ID.get());
+        if (strainId != null){
+            fluid.set(ModDataComponentTypes.STRAIN_ID.get(), strainId);
+        }
+
         int filled = tank.fill(fluid, IFluidHandler.FluidAction.SIMULATE);
         if (filled == 1000) {
             tank.fill(fluid, IFluidHandler.FluidAction.EXECUTE);

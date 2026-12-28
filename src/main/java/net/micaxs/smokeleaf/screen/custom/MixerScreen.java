@@ -2,8 +2,10 @@ package net.micaxs.smokeleaf.screen.custom;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.micaxs.smokeleaf.SmokeleafIndustries;
+import net.micaxs.smokeleaf.block.entity.MixerBlockEntity;
 import net.micaxs.smokeleaf.screen.renderer.EnergyDisplayTooltipArea;
 import net.micaxs.smokeleaf.screen.renderer.FluidTankRenderer;
+import net.micaxs.smokeleaf.strain.StrainUtil;
 import net.micaxs.smokeleaf.utils.MouseUtil;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -86,6 +88,21 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+        Component message = switch (menu.getStatus()) {
+            case MixerBlockEntity.TOO_MANY_EFFECTS -> Component.translatable(
+                    "gui.mixer.too_many_effects", menu.getEffectCount(), StrainUtil.MAX_EFFECTS
+            );
+            case MixerBlockEntity.OUTPUT_BLOCKED -> Component.translatable(
+                    "gui.mixer.output_blocked"
+            );
+            //TODO - Might ignore actual Errors, Refactoring necessary
+            default -> Component.translatable("no_message");
+        };
+
+        if (message != null){
+            g.drawString(font, message, 89 - font.width(message) / 2, 52, 0xFFFF5555, false);
+        }
+
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 

@@ -48,6 +48,12 @@ import org.jetbrains.annotations.Nullable;
 
 public class MixerBlockEntity extends BlockEntity implements MenuProvider, StrainTankHolder {
 
+    public static final int STATUS_OKAY = 0;
+    public static final int TOO_MANY_EFFECTS = 1;
+    public static final int OUTPUT_BLOCKED = 2;
+    private int status = STATUS_OKAY;
+    private int effectCount;
+
     private static final int ENERGY_TRANSFER_AMOUNT = 320;
     private final ModEnergyStorage ENERGY_STORAGE = new ModEnergyStorage(64000, ENERGY_TRANSFER_AMOUNT) {
         @Override
@@ -123,16 +129,24 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
     private final IFluidHandler TANK_A_IO = TANK_A;
     private final IFluidHandler TANK_B_IO = TANK_B;
 
-    /** Output tank should never accept inserts via pipes/GUI. */
+    /**
+     * Output tank should never accept inserts via pipes/GUI.
+     */
     private final IFluidHandler TANK_OUT_DRAIN_ONLY = new IFluidHandler() {
         @Override
-        public int getTanks() { return 1; }
+        public int getTanks() {
+            return 1;
+        }
 
         @Override
-        public FluidStack getFluidInTank(int tank) { return TANK_OUT.getFluid(); }
+        public FluidStack getFluidInTank(int tank) {
+            return TANK_OUT.getFluid();
+        }
 
         @Override
-        public int getTankCapacity(int tank) { return TANK_OUT.getCapacity(); }
+        public int getTankCapacity(int tank) {
+            return TANK_OUT.getCapacity();
+        }
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
@@ -156,13 +170,29 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         }
     };
 
-    public IFluidHandler getTankA(@Nullable Direction dir) { return TANK_A_IO; }
-    public IFluidHandler getTankB(@Nullable Direction dir) { return TANK_B_IO; }
-    public IFluidHandler getTankOut(@Nullable Direction dir) { return TANK_OUT_DRAIN_ONLY; }
+    public IFluidHandler getTankA(@Nullable Direction dir) {
+        return TANK_A_IO;
+    }
 
-    public FluidStack getFluidA() { return TANK_A.getFluid(); }
-    public FluidStack getFluidB() { return TANK_B.getFluid(); }
-    public FluidStack getFluidOut() { return TANK_OUT.getFluid(); }
+    public IFluidHandler getTankB(@Nullable Direction dir) {
+        return TANK_B_IO;
+    }
+
+    public IFluidHandler getTankOut(@Nullable Direction dir) {
+        return TANK_OUT_DRAIN_ONLY;
+    }
+
+    public FluidStack getFluidA() {
+        return TANK_A.getFluid();
+    }
+
+    public FluidStack getFluidB() {
+        return TANK_B.getFluid();
+    }
+
+    public FluidStack getFluidOut() {
+        return TANK_OUT.getFluid();
+    }
 
     /**
      * Exposed fluid capability (all sides):
@@ -209,6 +239,10 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         public int fill(FluidStack resource, FluidAction action) {
             // Only allow insertion into input tanks A/B. Output is extract-only.
             if (resource.isEmpty()) return 0;
+
+            //Ready-Making for Pipes
+            FluidStack.isSameFluidSameComponents(TANK_A.getFluid(), resource);
+            FluidStack.isSameFluidSameComponents(TANK_B.getFluid(), resource);
 
             // Keep tanks separate: fill at most ONE tank per call.
             // Prefer filling a tank that already contains this fluid; otherwise the first empty one.
@@ -259,6 +293,8 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
                 return switch (i) {
                     case 0 -> progress;
                     case 1 -> maxProgress;
+                    case 2 -> status;
+                    case 3 -> effectCount;
                     default -> 0;
                 };
             }
@@ -271,7 +307,7 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
 
             @Override
             public int getCount() {
-                return 2;
+                return 4;
             }
         };
     }
@@ -286,7 +322,9 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         return new MixerMenu(id, inv, this, data);
     }
 
-    public IEnergyStorage getEnergyStorage(@Nullable Direction dir) { return ENERGY_STORAGE; }
+    public IEnergyStorage getEnergyStorage(@Nullable Direction dir) {
+        return ENERGY_STORAGE;
+    }
 
     public void drops() {
         SimpleContainer inv = new SimpleContainer(itemHandler.getSlots());
@@ -338,7 +376,9 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         }
     }
 
-    /** Returns true for any fluid that is valid as a mixer input (Hash Oil, or the generic mixture fluid). */
+    /**
+     * Returns true for any fluid that is valid as a mixer input (Hash Oil, or the generic mixture fluid).
+     */
     private static boolean isOilFluid(net.minecraft.world.level.material.Fluid fluid) {
         return ModFluids.isExtractFluid(fluid);
     }
@@ -375,12 +415,19 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
             if (wb != null) combinedEffects.addAll(wb.effects());
             if (StrainUtil.hasStrain(a)) combinedEffects.addAll(StrainUtil.getStrain(a).effects());
             if (StrainUtil.hasStrain(b)) combinedEffects.addAll(StrainUtil.getStrain(b).effects());
-            if (combinedEffects.size() > StrainUtil.MAX_EFFECTS) return false;
+            if (combinedEffects.size() > StrainUtil.MAX_EFFECTS) {
+                status = TOO_MANY_EFFECTS;
+                effectCount = combinedEffects.size();
+                return false;
+            }
         }
 
         // Output space
         FluidStack out = TANK_OUT.getFluid();
-        if (!out.isEmpty() && out.getFluid() != ModFluids.SOURCE_UNIDENTIFIED_MIXTURE_FLUID.get()) return false;
+        if (!out.isEmpty() && out.getFluid() != ModFluids.SOURCE_UNIDENTIFIED_MIXTURE_FLUID.get()) {
+            status = OUTPUT_BLOCKED;
+            return false;
+        }
 
         // If output already has mixture in it, only allow stacking if the content fields match
         // (ignoring identified/displayName so a newly-named batch can stack with the first batch).
@@ -394,7 +441,9 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         return TANK_OUT.getFluidAmount() + 500 <= TANK_OUT.getCapacity();
     }
 
-    /** True when both fluids carry the same non-blank STRAIN_ID — pouring a strain's oil into both tanks isn't a real blend. */
+    /**
+     * True when both fluids carry the same non-blank STRAIN_ID — pouring a strain's oil into both tanks isn't a real blend.
+     */
     private static boolean isSameStrain(FluidStack a, FluidStack b) {
         String idA = a.get(ModDataComponentTypes.STRAIN_ID.get());
         String idB = b.get(ModDataComponentTypes.STRAIN_ID.get());
@@ -419,7 +468,8 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
             passthrough.set(ModDataComponentTypes.STRAIN_ID.get(), strainId);
             String creator = a.get(ModDataComponentTypes.STRAIN_CREATOR.get());
             if (creator == null || creator.isBlank()) creator = b.get(ModDataComponentTypes.STRAIN_CREATOR.get());
-            if (creator != null && !creator.isBlank()) passthrough.set(ModDataComponentTypes.STRAIN_CREATOR.get(), creator);
+            if (creator != null && !creator.isBlank())
+                passthrough.set(ModDataComponentTypes.STRAIN_CREATOR.get(), creator);
             if (!same.effects().isEmpty()) {
                 WeedFluidStackUtil.withWeedData(passthrough, same.effects(), same.amplifier(), same.durationTicks());
             }
@@ -506,7 +556,9 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
         TANK_OUT.fill(out, IFluidHandler.FluidAction.EXECUTE);
     }
 
-    /** Compare strain data ignoring identity fields (identified, displayName, typeColors). */
+    /**
+     * Compare strain data ignoring identity fields (identified, displayName, typeColors).
+     */
     private static boolean strainContentMatches(StrainData a, StrainData b) {
         return a.colorArgb() == b.colorArgb()
                 && a.leafColor() == b.leafColor()
@@ -600,7 +652,8 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
 
         FluidStack updated = fluid.copy();
         StrainUtil.setStrain(updated, StrainRegistrySavedData.withEntryApplied(current, entry));
-        if (!entry.creatorName().isBlank()) updated.set(ModDataComponentTypes.STRAIN_CREATOR.get(), entry.creatorName());
+        if (!entry.creatorName().isBlank())
+            updated.set(ModDataComponentTypes.STRAIN_CREATOR.get(), entry.creatorName());
         tank.setFluid(updated);
         return true;
     }
