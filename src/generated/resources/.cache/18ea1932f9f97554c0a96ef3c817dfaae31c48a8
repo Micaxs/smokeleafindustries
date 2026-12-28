@@ -1,9 +1,9 @@
-// 1.21.1	2026-09-18T06:29:43.601869954	Tags for minecraft:block mod id smokeleafindustries
-a38d3ddb53011ee9e6f7ef99717ef7ab8813b69f data/minecraft/tags/block/fence_gates.json
+// 1.21.1	2026-12-27T22:20:36.9312818	Tags for minecraft:block mod id smokeleafindustries
 a1d054ab50bb017243456318c6c78733fe18b005 data/minecraft/tags/block/fences.json
-2f2f03d40b0cf631bb6294fc7419af13132073ed data/minecraft/tags/block/mineable/pickaxe.json
-c1e3c167b4d4b9f67f09c76b1ede3c6d8d9d63c2 data/minecraft/tags/block/needs_iron_tool.json
-2b256c23e778d7db37fbfeffe665e9284b523393 data/minecraft/tags/block/needs_stone_tool.json
+a38d3ddb53011ee9e6f7ef99717ef7ab8813b69f data/minecraft/tags/block/fence_gates.json
+08870487b00bd470c8221902f17e1bd69af84789 data/minecraft/tags/block/mineable/pickaxe.json
+ac76bb6d7f7260ab2b26dc1247c02a65ca733d11 data/minecraft/tags/block/needs_iron_tool.json
+4a3d4d576f283367a584f93f56d4486c988510f9 data/minecraft/tags/block/needs_stone_tool.json
 88a1f4d3b03651030f0f9daab06ebf5de94150ca data/minecraft/tags/block/planks.json
 3563a31dedaad13f8718bad557457939cb41bc52 data/minecraft/tags/block/walls.json
 a1d054ab50bb017243456318c6c78733fe18b005 data/minecraft/tags/block/wooden_fences.json

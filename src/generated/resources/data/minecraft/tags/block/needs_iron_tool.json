@@ -6,6 +6,9 @@
     "smokeleafindustries:mutator",
     "smokeleafindustries:liquifier",
     "smokeleafindustries:sequencer",
+    "smokeleafindustries:mixer",
+    "smokeleafindustries:gummy_machine",
+    "smokeleafindustries:hemp_stone_button",
     "smokeleafindustries:synthesizer"
   ]
 }
