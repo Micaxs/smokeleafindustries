@@ -240,10 +240,6 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
             // Only allow insertion into input tanks A/B. Output is extract-only.
             if (resource.isEmpty()) return 0;
 
-            //Ready-Making for Pipes
-            FluidStack.isSameFluidSameComponents(TANK_A.getFluid(), resource);
-            FluidStack.isSameFluidSameComponents(TANK_B.getFluid(), resource);
-
             // Keep tanks separate: fill at most ONE tank per call.
             // Prefer filling a tank that already contains this fluid; otherwise the first empty one.
             if (!TANK_A.isEmpty() && FluidStack.isSameFluidSameComponents(TANK_A.getFluid(), resource)) {
