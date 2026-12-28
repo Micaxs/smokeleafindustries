@@ -2,11 +2,8 @@ package net.micaxs.smokeleaf.block.entity;
 
 import net.micaxs.smokeleaf.block.entity.energy.ModEnergyStorage;
 import net.micaxs.smokeleaf.component.ModDataComponentTypes;
-import net.micaxs.smokeleaf.item.custom.BaseBudItem;
-import net.micaxs.smokeleaf.item.custom.BaseWeedItem;
 import net.micaxs.smokeleaf.recipe.ExtractorRecipe;
 import net.micaxs.smokeleaf.recipe.ExtractorRecipeInput;
-import net.micaxs.smokeleaf.recipe.GrinderRecipeInput;
 import net.micaxs.smokeleaf.recipe.ModRecipes;
 import net.micaxs.smokeleaf.screen.custom.ExtractorMenu;
 import net.minecraft.core.BlockPos;
@@ -259,7 +256,6 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
         if (slot.getItem() != candidate.getItem()) return false;
         return areWeedDataEqual(slot, candidate);
     }
-
 
 
     private boolean canInsertAmountIntoOutputSlot(int count) {
