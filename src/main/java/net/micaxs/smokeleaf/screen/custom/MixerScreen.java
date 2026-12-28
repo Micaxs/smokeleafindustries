@@ -96,7 +96,7 @@ public class MixerScreen extends AbstractContainerScreen<MixerMenu> {
                     "gui.mixer.output_blocked"
             );
             //TODO - Might ignore actual Errors, Refactoring necessary
-            default -> Component.translatable("no_message");
+            default -> Component.translatable("");
         };
 
         if (message != null){

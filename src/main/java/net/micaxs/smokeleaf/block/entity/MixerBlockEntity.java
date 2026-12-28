@@ -246,19 +246,14 @@ public class MixerBlockEntity extends BlockEntity implements MenuProvider, Strai
 
             // Keep tanks separate: fill at most ONE tank per call.
             // Prefer filling a tank that already contains this fluid; otherwise the first empty one.
-            if (!TANK_A.isEmpty() && TANK_A.getFluid().is(resource.getFluid())) {
+            if (!TANK_A.isEmpty() && FluidStack.isSameFluidSameComponents(TANK_A.getFluid(), resource)) {
                 return TANK_A.fill(resource, action);
             }
-            if (!TANK_B.isEmpty() && TANK_B.getFluid().is(resource.getFluid())) {
+            if (!TANK_B.isEmpty() && FluidStack.isSameFluidSameComponents(TANK_B.getFluid(), resource)) {
                 return TANK_B.fill(resource, action);
             }
-
-            if (TANK_A.isEmpty()) {
-                return TANK_A.fill(resource, action);
-            }
-            if (TANK_B.isEmpty()) {
-                return TANK_B.fill(resource, action);
-            }
+            if (TANK_A.isEmpty()) return TANK_A.fill(resource, action);
+            if (TANK_B.isEmpty()) return TANK_B.fill(resource, action);
 
             return 0;
         }
