@@ -23,6 +23,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -80,16 +81,15 @@ public class WeedDerivedItem extends Item {
         if (!level.isClientSide) {
             StrainData strain = StrainUtil.getStrain(stack);
             if (strain != StrainData.EMPTY) {
-                List<MobEffectInstance> effects = StrainEffectsUtil.buildEffectInstances(
-                        strain.thc(), strain.cbd(), 0,
-                        getBaseEffect(strain),
-                        this.effectDurationMultiplier,
-                        ADDITIONAL_EFFECT_POOL
-                );
-                for (MobEffectInstance inst : effects) {
-                    if (inst != null && inst.getEffect() != null) {
+                for (MobEffect base: getBaseEffect(strain)) {
+                    for (MobEffectInstance inst: StrainEffectsUtil.buildEffectInstances(
+                            strain.thc(), strain.cbd(),0,
+                            base,
+                            this.effectDurationMultiplier, ADDITIONAL_EFFECT_POOL
+                    )) {
                         livingEntity.addEffect(inst);
                     }
+
                 }
             }
 
@@ -120,12 +120,14 @@ public class WeedDerivedItem extends Item {
         return super.finishUsingItem(stack, level, livingEntity);
     }
 
-    private MobEffect getBaseEffect(StrainData strain) {
+    private List<MobEffect> getBaseEffect(StrainData strain) {
         if (!strain.effects().isEmpty()) {
-            //TODO Why only the first Effect when a Strain can have up to 5?
-            ResourceLocation id = strain.effects().get(0);
-            MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
-            if (effect != null) return effect;
+            List<MobEffect> result = new ArrayList<>();
+            for (ResourceLocation id : strain.effects()) {
+                MobEffect effect = BuiltInRegistries.MOB_EFFECT.get(id);
+                if (effect != null) result.add(effect);
+            }
+            return result;
         }
         return null;
     }
