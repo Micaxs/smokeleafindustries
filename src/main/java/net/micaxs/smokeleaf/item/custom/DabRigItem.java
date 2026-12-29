@@ -144,6 +144,10 @@ public class DabRigItem extends Item {
                     String streakKey = net.micaxs.smokeleaf.effect.TripStreakTracker.keyFor(offhandExtract, extractStrain);
                     boolean confirmed = net.micaxs.smokeleaf.effect.TripStreakTracker.registerUseAndGetStreak(player, streakKey)
                             >= net.micaxs.smokeleaf.effect.TripStreakTracker.REQUIRED_STREAK;
+
+                    //Prevent "Stoned" overrides
+                    confirmed = confirmed || (existing != null && existing.isVisible());
+
                     entity.addEffect(new MobEffectInstance(ModEffects.STONED, stonedDuration, tier, false, confirmed));
                 }
 

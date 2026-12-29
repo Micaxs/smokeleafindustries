@@ -8,7 +8,6 @@ import net.micaxs.smokeleaf.block.entity.pipe.PipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.energy.IEnergyStorage;
@@ -151,8 +150,10 @@ public final class PipeNetworkTickHandler {
         PipeEndpoint export = exports.get(network.roundRobinCursor);
         network.roundRobinCursor = (network.roundRobinCursor + 1) % exports.size();
 
-        if (!(export.cache.getCapability() instanceof IFluidHandler source)) return;
-        if (source.getFluidInTank(0).getFluid() == Fluids.EMPTY) return;
+        if (!(export.cache.getCapability() instanceof IFluidHandler source)) {
+            return;
+        }
+        if (!hasAnyFluid(source)) return;
 
         for (PipeEndpoint imp : imports) {
             if (sameFace(export, imp)) continue;
@@ -160,6 +161,13 @@ public final class PipeNetworkTickHandler {
             FluidStack moved = FluidUtil.tryFluidTransfer(dest, source, FLUID_TRANSFER_CAP, true);
             if (!moved.isEmpty()) break;
         }
+    }
+
+    private static boolean hasAnyFluid(IFluidHandler handler) {
+        for (int i = 0; i < handler.getTanks(); i++) {
+            if (!handler.getFluidInTank(i).isEmpty()) return true;
+        }
+        return false;
     }
 
     // -----------------------------------------------------------------------

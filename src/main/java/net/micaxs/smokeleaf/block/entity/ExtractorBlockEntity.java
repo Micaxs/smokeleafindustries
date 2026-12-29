@@ -2,11 +2,8 @@ package net.micaxs.smokeleaf.block.entity;
 
 import net.micaxs.smokeleaf.block.entity.energy.ModEnergyStorage;
 import net.micaxs.smokeleaf.component.ModDataComponentTypes;
-import net.micaxs.smokeleaf.item.custom.BaseBudItem;
-import net.micaxs.smokeleaf.item.custom.BaseWeedItem;
 import net.micaxs.smokeleaf.recipe.ExtractorRecipe;
 import net.micaxs.smokeleaf.recipe.ExtractorRecipeInput;
-import net.micaxs.smokeleaf.recipe.GrinderRecipeInput;
 import net.micaxs.smokeleaf.recipe.ModRecipes;
 import net.micaxs.smokeleaf.screen.custom.ExtractorMenu;
 import net.minecraft.core.BlockPos;
@@ -27,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -49,7 +47,7 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
         protected void onContentsChanged(int slot) {
             setChanged();
             if (!level.isClientSide()) {
-              level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
+                level.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), 3);
             }
         }
 
@@ -69,7 +67,8 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
     };
 
     public IItemHandler getItemHandler(@Nullable Direction direction) {
-        return ExtractRestrictedItemHandler.outputOnly(this.itemHandler, OUTPUT_SLOT);
+        return new ExtractRestrictedItemHandler(this.itemHandler, slot ->
+                slot == OUTPUT_SLOT || itemHandler.getStackInSlot(slot).is(Items.BUCKET));
     }
 
     private static final int ENERGY_CONSTANT = 40;
@@ -83,6 +82,7 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
 
     private static final int ENERGY_TRANSFER_AMOUNT = 320;
     private final ModEnergyStorage ENERGY_STORAGE = createEnergyStorage();
+
     private ModEnergyStorage createEnergyStorage() {
         return new ModEnergyStorage(64000, 320) {
             @Override
@@ -109,8 +109,10 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
             @Override
             public void set(int i, int value) {
                 switch (i) {
-                    case 0: ExtractorBlockEntity.this.progress = value;
-                    case 1: ExtractorBlockEntity.this.maxProgress = value;
+                    case 0:
+                        ExtractorBlockEntity.this.progress = value;
+                    case 1:
+                        ExtractorBlockEntity.this.maxProgress = value;
                 }
             }
 
@@ -128,7 +130,6 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
             return itemHandler.getStackInSlot(OUTPUT_SLOT);
         }
     }
-
 
 
     public IEnergyStorage getEnergyStorage(@Nullable Direction direction) {
@@ -257,7 +258,6 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
     }
 
 
-
     private boolean canInsertAmountIntoOutputSlot(int count) {
         int maxCount = itemHandler.getStackInSlot(OUTPUT_SLOT).isEmpty() ? 64 : itemHandler.getStackInSlot(OUTPUT_SLOT).getMaxStackSize();
         int currentCount = itemHandler.getStackInSlot(OUTPUT_SLOT).getCount();
@@ -278,8 +278,17 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
         ItemStack recipeOut = recipe.get().value().output();
         ItemStack candidate = buildOutputWithWeedData(input, recipeOut);
 
-        // Consume input
+        // Consume input when Weed, Keep Bucket
+        ItemStack remainder = input.getCraftingRemainingItem();
         itemHandler.extractItem(INPUT_SLOT, 1, false);
+        if (!remainder.isEmpty()) {
+            if (itemHandler.getStackInSlot(INPUT_SLOT).isEmpty()) {
+                itemHandler.setStackInSlot(INPUT_SLOT, remainder);
+            } else {
+                //Fallback
+                Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY() + 1, worldPosition.getZ(), remainder);
+            }
+        }
 
         // Merge into output slot (safe because hasRecipe() already validated compatibility)
         ItemStack outSlot = itemHandler.getStackInSlot(OUTPUT_SLOT);
@@ -304,7 +313,6 @@ public class ExtractorBlockEntity extends BlockEntity implements MenuProvider {
     private void increaseCraftingProgress() {
         progress++;
     }
-
 
 
     // NBT Data

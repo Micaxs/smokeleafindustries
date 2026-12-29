@@ -6,11 +6,11 @@
   "item.smokeleafindustries.hemp_fibers": "Hemp Fibers",
   "item.smokeleafindustries.hemp_fabric": "Hemp Fabric",
   "item.smokeleafindustries.hemp_stick": "Hemp Stick",
-  "item.smokeleafindustries.baja_hoodie_helmet": "Baja Hoodie",
+  "item.smokeleafindustries.baja_hoodie_helmet": "Baja Hoodie Hood",
   "item.smokeleafindustries.baja_hoodie_chestplate": "Baja Hoodie",
   "item.smokeleafindustries.baja_hoodie_leggings": "Baja Hoodie Pants",
   "item.smokeleafindustries.baja_hoodie_boots": "Baja Hoodie Sandals",
-  "item.smokeleafindustries.reinforced_baja_hoodie_helmet": "Reinforced Baja Hoodie",
+  "item.smokeleafindustries.reinforced_baja_hoodie_helmet": "Reinforced Baja Hoodie Hood",
   "item.smokeleafindustries.reinforced_baja_hoodie_chestplate": "Reinforced Baja Hoodie",
   "item.smokeleafindustries.reinforced_baja_hoodie_leggings": "Reinforced Baja Hoodie Pants",
   "item.smokeleafindustries.reinforced_baja_hoodie_boots": "Reinforced Baja Hoodie Sandals",
@@ -879,5 +879,7 @@
   "guide.smokeleafindustries.category.strains.name": "Strains",
   "guide.smokeleafindustries.category.strains.description": "The 25 preset strains, their stats, and how to get each one.",
   "guide.smokeleafindustries.category.making_your_own_strain.name": "Making Your Own Strain",
-  "guide.smokeleafindustries.category.making_your_own_strain.description": "Breed a custom strain from two you already have, then name and register it."
+  "guide.smokeleafindustries.category.making_your_own_strain.description": "Breed a custom strain from two you already have, then name and register it.",
+  "gui.mixer.too_many_effects": "Too Many Effects: %s/%s",
+  "gui.mixer.output_blocked": "Output Blocked"
 }
