@@ -120,6 +120,10 @@ public class WeedDerivedItem extends Item {
         return super.finishUsingItem(stack, level, livingEntity);
     }
 
+// TODO (suggestion): Instead of making edibles (e.g. the weed cookie) weak but quick to eat, model them after the real-life reaction:
+//  Eating one applies a new effect called "Impending Doom" for 1-2 minutes, a much weaker version of Stoned
+//  After that, Stoned kicks in at a high tier, depending on how much was eaten, and the strain effects last for an extended period of time
+//  Reason: the liver converts THC into 11-hydroxy-THC, which sets in later but is generally considered stronger and longer-lasting than inhaled THC.
     private List<MobEffect> getBaseEffect(StrainData strain) {
         if (!strain.effects().isEmpty()) {
             List<MobEffect> result = new ArrayList<>();
